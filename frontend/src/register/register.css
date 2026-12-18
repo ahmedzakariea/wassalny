@@ -1,0 +1,150 @@
+.register-page {
+  min-height: 100vh;
+  background: #f4f6f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  font-family: Arial, sans-serif;
+}
+
+.register-container {
+  width: 100%;
+  max-width: 430px;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.brand h1 {
+  color: #172b4d;
+  font-size: 34px;
+  margin: 0;
+}
+
+.brand h1 span {
+  color: #f28c28;
+}
+
+.brand p {
+  color: #7b8798;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.register-card {
+  background: #fff;
+  padding: 35px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(23, 43, 77, 0.06);
+}
+
+.register-card h2 {
+  color: #172b4d;
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.subtitle {
+  color: #8491a3;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  color: #344563;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dce2ea;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  background: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #f28c28;
+}
+
+.form-group input::placeholder {
+  color: #a5afbd;
+}
+
+.register-card button {
+  width: 100%;
+  padding: 14px;
+  background: #172b4d;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-card button:hover {
+  background: #243f68;
+}
+
+.register-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error-message,
+.success-message {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 18px;
+}
+
+.error-message {
+  color: #dc3545;
+}
+
+.success-message {
+  color: #198754;
+}
+
+.login-link {
+  text-align: center;
+  color: #8491a3;
+  font-size: 13px;
+  margin-top: 25px;
+}
+
+.login-link a {
+  color: #e77c1c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-text {
+  text-align: center;
+  color: #a0aaba;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 28px 22px;
+  }
+}

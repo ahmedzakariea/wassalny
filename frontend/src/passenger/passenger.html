@@ -1,0 +1,288 @@
+
+<div class="dashboard">
+
+  <nav class="navbar">
+    <div class="logo">Wassalny<span>.</span></div>
+
+    <div class="nav-links">
+      <a href="#book" (click)="scrollToSection($event, 'book')">
+        Book a Ride
+      </a>
+
+      <a href="#trips" (click)="scrollToSection($event, 'trips')">
+        My Trips
+      </a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="profile">
+        <div class="avatar">P</div>
+        <span>Passenger</span>
+      </div>
+
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <section class="welcome-section">
+      <div>
+        <p class="eyebrow">PASSENGER DASHBOARD</p>
+        <h1>Where would you like to go?</h1>
+        <p class="welcome-text">
+          Your next journey is just a few clicks away.
+        </p>
+      </div>
+    </section>
+
+    <section class="booking-layout" id="book">
+
+      <div class="booking-card">
+        <div class="card-heading">
+          <div>
+            <span class="section-label">NEW JOURNEY</span>
+            <h2>Book a Ride</h2>
+          </div>
+
+          <div class="heading-icon">↗</div>
+        </div>
+
+        <form (ngSubmit)="onRequestRide()">
+
+          <div class="location-input">
+            <div class="location-marker pickup-marker"></div>
+
+            <div class="input-content">
+              <label for="pickup">Pickup Location</label>
+              <input
+                type="text"
+                id="pickup"
+                name="pickup"
+                [(ngModel)]="pickupLocation"
+                placeholder="Enter your pickup location"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="location-line"></div>
+
+          <div class="location-input">
+            <div class="location-marker destination-marker"></div>
+
+            <div class="input-content">
+              <label for="destination">Destination</label>
+              <input
+                type="text"
+                id="destination"
+                name="destination"
+                [(ngModel)]="destination"
+                placeholder="Where are you going?"
+                required
+              >
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="!pickupLocation.trim() || !destination.trim() || loading"
+          >
+            {{ loading ? 'Requesting...' : 'Request a Ride' }}
+            <span>→</span>
+          </button>
+
+        </form>
+
+        <p class="success-message" [hidden]="!successMessage">
+          {{ successMessage }}
+        </p>
+
+        <p class="error-message" [hidden]="!errorMessage">
+          {{ errorMessage }}
+        </p>
+      </div>
+
+      <div class="journey-card">
+        <div class="journey-top">
+          <span class="section-label">YOUR JOURNEY</span>
+          <span class="journey-icon">✦</span>
+        </div>
+
+        <h2>Move freely.<br>Arrive comfortably.</h2>
+
+        <p>
+          Choose your destination and let Wassalny
+          take care of the journey.
+        </p>
+
+        <div class="journey-decoration">
+          <div class="route-point"></div>
+          <div class="route-dash"></div>
+          <div class="route-point end-point"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="trips-section" id="trips">
+
+      <div class="section-header">
+        <div>
+          <span class="section-label">ACTIVITY</span>
+          <h2>My Trips</h2>
+        </div>
+
+        <span class="trip-count">{{ trips.length }} Trips</span>
+      </div>
+
+      <div class="empty-trips" [hidden]="tripsLoading || trips.length > 0">
+        <div class="empty-icon">↗</div>
+        <h3>No trips yet</h3>
+        <p>Your upcoming and previous trips will appear here.</p>
+      </div>
+
+      <p *ngIf="tripsLoading">Loading your trips...</p>
+
+      <div class="trip-list" *ngIf="!tripsLoading && trips.length > 0">
+
+        <div class="trip-item" *ngFor="let trip of trips">
+
+          <div class="trip-info">
+            <span class="section-label">TRIP #{{ trip.id }}</span>
+            <h3>{{ trip.pickupLocation }}</h3>
+            <p>To: {{ trip.destination }}</p>
+          </div>
+
+          <div class="trip-details">
+            <span class="trip-status">{{ trip.status }}</span>
+            <strong>{{ trip.price }} EGP</strong>
+
+            <div class="trip-actions">
+              <button type="button" (click)="viewTrip(trip)">
+                View Details
+              </button>
+
+              <button
+                type="button"
+                class="cancel-button"
+                *ngIf="trip.status === 'REQUESTED'"
+                (click)="cancelTrip(trip.id)">
+                Cancel Trip
+              </button>
+            </div>
+          </div>
+
+          <div class="trip-expanded" *ngIf="selectedTrip?.id === trip.id">
+
+            <h4>Trip Details</h4>
+
+            <p><strong>Trip ID:</strong> {{ trip.id }}</p>
+            <p><strong>Passenger ID:</strong> {{ trip.passengerId }}</p>
+            <p><strong>Driver ID:</strong> {{ trip.driverId || 'Not assigned yet' }}</p>
+            <p><strong>Pickup:</strong> {{ trip.pickupLocation }}</p>
+            <p><strong>Destination:</strong> {{ trip.destination }}</p>
+            <p><strong>Price:</strong> {{ trip.price }} EGP</p>
+            <p><strong>Status:</strong> {{ trip.status }}</p>
+
+            <!-- Driver Review -->
+
+            <div
+              class="review-box"
+              *ngIf="trip.status === 'COMPLETED' && trip.driverId">
+
+              <div *ngIf="hasReviewed(trip.id)" class="review-submitted">
+                <div class="review-success-icon">✓</div>
+                <div>
+                  <h4>Review Submitted</h4>
+                  <p>Thank you for sharing your experience with the driver.</p>
+                </div>
+              </div>
+
+              <form
+                *ngIf="!hasReviewed(trip.id)"
+                (ngSubmit)="submitReview(trip)">
+
+                <div class="review-heading">
+                  <span class="section-label">DRIVER FEEDBACK</span>
+                  <h4>Rate Your Driver</h4>
+                  <p>
+                    How was your experience with this driver?
+                    Your feedback helps improve our service.
+                  </p>
+                </div>
+
+                <div class="review-field">
+                  <label [for]="'rating-' + trip.id">
+                    Your Rating
+                  </label>
+
+                  <select
+                    [id]="'rating-' + trip.id"
+                    [name]="'rating-' + trip.id"
+                    [(ngModel)]="ratingByTrip[trip.id]"
+                    required>
+
+                    <option [ngValue]="5">5 - Excellent</option>
+                    <option [ngValue]="4">4 - Very Good</option>
+                    <option [ngValue]="3">3 - Good</option>
+                    <option [ngValue]="2">2 - Fair</option>
+                    <option [ngValue]="1">1 - Poor</option>
+
+                  </select>
+                </div>
+
+                <div class="review-field">
+                  <label [for]="'comment-' + trip.id">
+                    Your Comment
+                    <span>(Optional)</span>
+                  </label>
+
+                  <textarea
+                    [id]="'comment-' + trip.id"
+                    [name]="'comment-' + trip.id"
+                    [(ngModel)]="commentByTrip[trip.id]"
+                    placeholder="Tell us about your experience with the driver...">
+                  </textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  class="submit-review-btn"
+                  [disabled]="submittingReviewTripId === trip.id">
+
+                  {{ submittingReviewTripId === trip.id
+                    ? 'Submitting...'
+                    : 'Submit Review' }}
+
+                </button>
+
+                <p class="review-error" *ngIf="reviewError">
+                  {{ reviewError }}
+                </p>
+
+                <p class="review-success" *ngIf="reviewMessage">
+                  {{ reviewMessage }}
+                </p>
+
+              </form>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer>
+      © 2026 Wassalny. All rights reserved.
+    </footer>
+
+  </main>
+
+</div>

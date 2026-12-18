@@ -1,0 +1,142 @@
+
+<div class="vehicles-page">
+
+  <header class="vehicles-navbar">
+    <a routerLink="/driver" class="brand">Wassalny<span>.</span></a>
+    <a routerLink="/driver" class="back-link">← Back to Dashboard</a>
+  </header>
+
+  <main class="vehicles-container">
+
+    <section class="page-heading">
+      <div>
+        <span class="eyebrow">DRIVER ACCOUNT</span>
+        <h1>My Vehicles</h1>
+        <p>Manage your registered vehicles and keep your profile up to date.</p>
+      </div>
+
+    </section>
+
+    <section class="vehicle-form">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">VEHICLE INFORMATION</span>
+          <h2>Register a new vehicle</h2>
+          <p>Add your vehicle details to start accepting rides.</p>
+        </div>
+        <span class="form-number">01</span>
+      </div>
+
+      <form (ngSubmit)="addVehicle()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="plateNumber">Plate Number</label>
+            <input
+              id="plateNumber"
+              type="text"
+              name="plateNumber"
+              [(ngModel)]="plateNumber"
+              placeholder="e.g. ABC 1234"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="vehicleTypeId">Vehicle Type</label>
+
+            <select
+              id="vehicleTypeId"
+              name="vehicleTypeId"
+              [(ngModel)]="vehicleTypeId"
+              required
+            >
+              <option [ngValue]="0" disabled>Select vehicle type</option>
+
+              <option
+                *ngFor="let type of vehicleTypes"
+                [ngValue]="type.id"
+              >
+                {{ type.typeName }}
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="loading">
+            {{ loading ? 'Adding Vehicle...' : '＋ Add Vehicle' }}
+          </button>
+        </div>
+
+      </form>
+
+      <div class="success-message" *ngIf="successMessage">
+        <span>✓</span> {{ successMessage }}
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+    </section>
+
+    <section class="vehicles-list">
+
+      <div class="list-heading">
+        <div>
+          <span class="section-label">YOUR GARAGE</span>
+          <h2>Registered Vehicles</h2>
+        </div>
+
+        <span class="vehicle-count">{{ vehicles.length }} Vehicles</span>
+      </div>
+
+      <div class="empty-state" *ngIf="vehicles.length === 0">
+
+        <h3>Your garage is empty</h3>
+        <p>You haven't registered any vehicles yet.</p>
+      </div>
+
+      <div class="vehicle-grid" *ngIf="vehicles.length > 0">
+
+        <div class="vehicle-card" *ngFor="let vehicle of vehicles">
+
+          <div class="vehicle-card-top">
+         
+            <span class="registered-badge">Registered</span>
+          </div>
+
+          <div class="vehicle-details">
+            <span class="detail-label">PLATE NUMBER</span>
+            <h3>{{ vehicle.plateNumber }}</h3>
+
+            <div class="vehicle-meta">
+              <div>
+                <span>Vehicle ID</span>
+                <strong>#{{ vehicle.id }}</strong>
+              </div>
+
+              <div>
+                <span>Vehicle Type</span>
+                <strong>{{ getVehicleTypeName(vehicle.vehicleTypeId) }}</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer>
+      © 2026 Wassalny. All rights reserved.
+    </footer>
+
+  </main>
+
+</div>

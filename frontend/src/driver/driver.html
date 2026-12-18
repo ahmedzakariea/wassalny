@@ -1,0 +1,318 @@
+
+<div class="driver-dashboard">
+
+  <nav class="navbar">
+
+    <a routerLink="/driver" class="logo">
+      Wassalny<span>.</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#requests" (click)="scrollToSection($event, 'requests')">
+        Available Trips
+      </a>
+
+      <a href="#my-trips" (click)="scrollToSection($event, 'my-trips')">
+        My Trips
+      </a>
+
+      <a href="#reviews" (click)="scrollToSection($event, 'reviews')">
+        My Reviews
+      </a>
+
+      <a routerLink="/vehicles" class="vehicles-link">
+        My Vehicles
+      </a>
+
+      <button class="logout-btn" (click)="logout()">
+  Logout
+</button>
+    </div>
+
+    <div class="profile">
+      <div class="avatar">D</div>
+      <span>Driver</span>
+    </div>
+
+  </nav>
+
+  <main class="main-content">
+
+    <section class="welcome-section">
+      <div>
+        <p class="eyebrow">DRIVER DASHBOARD</p>
+        <h1>Ready for your next ride?</h1>
+        <p class="welcome-text">
+          Manage your availability and find your next trip.
+        </p>
+      </div>
+
+      <button
+        class="availability-button"
+        *ngIf="driver"
+        [class.offline]="!driver.available"
+        (click)="toggleAvailability()">
+
+        <span class="availability-dot"></span>
+        {{ driver.available ? 'Online' : 'Go Online' }}
+
+      </button>
+    </section>
+
+    <p class="success-message" *ngIf="message">{{ message }}</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="loading-state" *ngIf="loading">
+      Loading your dashboard...
+    </div>
+
+    <ng-container *ngIf="!loading && driver">
+
+      <section class="stats-grid">
+
+        <div class="stat-card">
+          <span>Driver ID</span>
+          <h2>#{{ driver.id }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <span>Available Requests</span>
+          <h2>{{ availableTrips.length }}</h2>
+        </div>
+
+        <div class="stat-card">
+          <span>My Trips</span>
+          <h2>{{ myTrips.length }}</h2>
+        </div>
+
+      </section>
+
+      <!-- My Reviews -->
+
+      <section class="reviews-section" id="reviews">
+
+        <div class="section-header">
+          <div>
+            <span class="section-label">PASSENGER FEEDBACK</span>
+            <h2>My Reviews</h2>
+          </div>
+
+          <span class="trip-count">
+            {{ reviews.length }} Reviews
+          </span>
+        </div>
+
+        <div class="reviews-summary" *ngIf="reviews.length > 0">
+
+          <div class="average-rating">
+            <strong>{{ getAverageRating() | number:'1.1-1' }}</strong>
+            <span>Average Rating</span>
+          </div>
+
+          <div class="rating-count">
+            <strong>{{ reviews.length }}</strong>
+            <span>Total Reviews</span>
+          </div>
+
+        </div>
+
+        <p *ngIf="reviewsLoading">Loading reviews...</p>
+
+        <div
+          class="empty-trips"
+          *ngIf="!reviewsLoading && reviews.length === 0">
+
+          <h3>No reviews yet</h3>
+          <p>Passenger reviews will appear here after completed trips.</p>
+
+        </div>
+
+        <div
+          class="reviews-list"
+          *ngIf="!reviewsLoading && reviews.length > 0">
+
+          <div class="review-card" *ngFor="let review of reviews">
+
+            <div class="review-card-header">
+
+              <div>
+                <h3>Passenger #{{ review.passengerId }}</h3>
+                <span>Trip #{{ review.tripId }}</span>
+              </div>
+
+              <div class="review-rating">
+                {{ review.rating }} / 5
+              </div>
+
+            </div>
+
+            <p class="review-comment">
+              {{ review.comment || 'No comment provided.' }}
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Available Trips -->
+
+      <section class="trips-section" id="requests">
+
+        <div class="section-header">
+          <div>
+            <span class="section-label">FIND YOUR NEXT RIDE</span>
+            <h2>Available Trips</h2>
+          </div>
+
+          <span class="trip-count">
+            {{ availableTrips.length }} Requests
+          </span>
+        </div>
+
+        <div class="empty-trips" *ngIf="availableTrips.length === 0">
+          <h3>No available trips</h3>
+          <p>New passenger requests will appear here.</p>
+        </div>
+
+        <div class="driver-trip-list">
+
+          <div class="driver-trip-card" *ngFor="let trip of availableTrips">
+
+            <div class="trip-card-header">
+              <span class="section-label">TRIP #{{ trip.id }}</span>
+              <span class="trip-status">{{ trip.status }}</span>
+            </div>
+
+            <div class="trip-route">
+              <div class="route-point pickup-point"></div>
+
+              <div class="route-text">
+                <small>PICKUP LOCATION</small>
+                <h3>{{ trip.pickupLocation }}</h3>
+              </div>
+            </div>
+
+            <div class="route-connector"></div>
+
+            <div class="trip-route">
+              <div class="route-point destination-point"></div>
+
+              <div class="route-text">
+                <small>DESTINATION</small>
+                <h3>{{ trip.destination }}</h3>
+              </div>
+            </div>
+
+            <div class="trip-card-footer">
+              <span>Passenger #{{ trip.passengerId }}</span>
+
+              <button
+                type="button"
+                (click)="selectTrip(trip.id)">
+
+                {{ selectedTripId === trip.id ? 'Close' : 'Accept Trip' }}
+
+              </button>
+            </div>
+
+            <div class="offer-box" *ngIf="selectedTripId === trip.id">
+
+              <label [for]="'price-' + trip.id">Your price (EGP)</label>
+
+              <input
+                type="number"
+                [id]="'price-' + trip.id"
+                [(ngModel)]="offerPrice"
+                min="1"
+                placeholder="Enter your price">
+
+              <button
+                type="button"
+                [disabled]="!offerPrice || offerPrice <= 0"
+                (click)="acceptTrip(trip.id)">
+
+                Confirm & Accept
+
+              </button>
+
+              <button
+                type="button"
+                class="decline-button"
+                (click)="declineTrip(trip.id)">
+
+                Decline
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- My Trips -->
+
+      <section class="trips-section" id="my-trips">
+
+        <div class="section-header">
+          <div>
+            <span class="section-label">YOUR ACTIVITY</span>
+            <h2>My Trips</h2>
+          </div>
+
+          <span class="trip-count">{{ myTrips.length }} Trips</span>
+        </div>
+
+        <div class="empty-trips" *ngIf="myTrips.length === 0">
+          <h3>No trips assigned yet</h3>
+          <p>Trips you accept will appear here.</p>
+        </div>
+
+        <div class="driver-trip-list">
+
+          <div class="driver-trip-card" *ngFor="let trip of myTrips">
+
+            <div class="trip-card-header">
+              <span class="section-label">TRIP #{{ trip.id }}</span>
+              <span class="trip-status">{{ trip.status }}</span>
+            </div>
+
+            <h3>{{ trip.pickupLocation }}</h3>
+            <p class="destination-text">To: {{ trip.destination }}</p>
+
+            <div class="my-trip-footer">
+
+              <strong>{{ trip.price }} EGP</strong>
+
+              <select
+                #statusSelect
+                [value]="trip.status"
+                (change)="updateStatus(trip.id, statusSelect.value)">
+
+                <option value="ACCEPTED">Accepted</option>
+                <option value="STARTED">Started</option>
+                <option value="COMPLETED">Completed</option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+    <footer>
+      © 2026 Wassalny. All rights reserved.
+    </footer>
+
+  </main>
+
+</div>
